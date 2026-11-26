@@ -174,8 +174,8 @@ td{padding:8px 6px;text-align:center;font-size:13px}
    matches(id,league_id,gw,home_id,away_id,date,status,hs,as)
    Later: replace the three arrays with  supabase.from('teams').select()  etc. inside fetchAll(). */
 /* ===== SUPABASE: paste from Project Settings → API. Leave empty to keep using mock data ===== */
-const SUPABASE_URL='';          // e.g. https://abcdxyz.supabase.co
-const SUPABASE_ANON_KEY='';     // the public "anon" key (never the service_role key)
+const SUPABASE_URL='https://moqhqtpawxwsfqfgyied.supabase.co';          // e.g. https://abcdxyz.supabase.co
+const SUPABASE_ANON_KEY='sb_publishable_S3xRWRAnDIK3BuKBeEdJ4A_06qXlUwY';     // the public "anon" key (never the service_role key)
 const LEAGUES=[{id:1,name:'Elite Division',season:'2026/27'},{id:2,name:'Division Two',season:'2026/27'}];
 const TEAMS=[[1,1,'Nova FC','NOV','#00c2ff'],[2,1,'Titan United','TIT','#e63946'],[3,1,'Royal Eagles','ROY','#f5b700'],[4,1,'Phoenix City','PHX','#ff6b1a'],[5,1,'Atlas Rovers','ATL','#7c4dff'],[6,1,'Vortex SC','VOR','#00c27a'],[7,1,'Crimson Wolves','CRW','#b5173a'],[8,1,'Solar Athletic','SOL','#e0a800'],
 [9,2,'Iron Hawks','IRH','#8d99ae'],[10,2,'Blue Harbor','BLH','#2a6fdb'],[11,2,'Emerald Kings','EMK','#10b981'],[12,2,'Storm Rangers','STR','#6366f1'],[13,2,'Lunar Town','LUN','#8fa3c4'],[14,2,'Falcon Park','FAP','#ef476f']]
