@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060a0c">
+<title>DLS27 League Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{ink:'#060a0c',card:'#0d1518',card2:'#132024',line:'#1c2d33',brand:'#00ff85'},fontFamily:{display:['Rajdhani','sans-serif'],sans:['Inter','sans-serif']}}}}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+<style>
+[x-cloak]{display:none!important}
+body{background:radial-gradient(900px 420px at 90% -10%,#00ff8518,transparent),radial-gradient(700px 400px at -10% 30%,#2563eb14,transparent),#060a0c;color:#e6f1ee;font-family:Inter,sans-serif;-webkit-tap-highlight-color:transparent}
+.f{font-family:Rajdhani,sans-serif}.card{background:linear-gradient(180deg,#0f191d,#0b1316);border:1px solid #1c2d33;border-radius:16px}
+.tile{transition:transform .25s,box-shadow .25s,border-color .25s;position:relative;overflow:hidden}.tile:hover{transform:translateY(-3px);border-color:#00ff8566;box-shadow:0 10px 30px -12px #00ff8555}
+.mine{border-color:#00ff85;box-shadow:0 0 0 1px #00ff85,0 0 28px -8px #00ff85aa}
+.hl{background:linear-gradient(90deg,#00ff8522,#00ff8508 60%,transparent);box-shadow:inset 3px 0 #00ff85}
+.shimmer{background:linear-gradient(100deg,#13202a 30%,#21403a 50%,#13202a 70%);background-size:200% 100%;animation:sh 1.4s infinite linear;border-radius:12px}@keyframes sh{to{background-position:-200% 0}}
+.shine{position:relative;overflow:hidden}.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#00ff8520 50%,transparent 65%);transform:translateX(-100%);animation:sw 3.4s infinite;pointer-events:none}@keyframes sw{to{transform:translateX(100%)}}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.spin{animation:spin 8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.float{animation:fl 2.6s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-5px)}}
+.pulse{animation:pu 1.6s ease-in-out infinite}@keyframes pu{50%{opacity:.45;transform:scale(1.15)}}
+.bounceY{animation:bo 1.2s ease-in-out infinite}@keyframes bo{50%{transform:translateY(-3px)}}
+.bounceD{animation:bd 1.2s ease-in-out infinite}@keyframes bd{50%{transform:translateY(3px)}}
+.nav{color:#7d9199;transition:.2s}.nav.on{color:#00ff85}.nav.on svg{animation:pop .6s}@keyframes pop{40%{transform:scale(1.3) rotate(-8deg)}}
+.fade{animation:fd .4s both}@keyframes fd{from{opacity:0;transform:translateY(10px)}}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 15px;border-radius:999px;border:1px solid #1c2d33;background:#0d1518;font-size:13px;font-weight:600;color:#c9d8d4;transition:transform .15s,box-shadow .2s,background .2s;white-space:nowrap}
+.btn:hover{border-color:#00ff8588;box-shadow:0 0 16px -4px #00ff85aa}.btn:active{transform:scale(.93)}
+.btn.on,.btn.go{background:linear-gradient(110deg,#00ff85,#2ee6a6,#00ff85);background-size:200% 100%;color:#04110b;border-color:#00ff85;animation:gs 4s linear infinite}@keyframes gs{to{background-position:-200% 0}}
+.btn.bad{border-color:#e11d48;color:#fb7185}.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;animation:none}
+.sp{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+.inp{width:100%;background:#13202a;border:1px solid #1c2d33;border-radius:12px;padding:11px 12px;font-size:14px;color:#e6f1ee;outline:none;transition:.2s}.inp:focus{border-color:#00ff85;box-shadow:0 0 0 3px #00ff8522}
+.inp.ok{border-color:#00ff85}.inp.no{border-color:#e11d48}
+.pill{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;font:700 10px Rajdhani}
+.chip{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.row{display:grid;grid-template-columns:24px minmax(0,1fr) repeat(7,23px) 30px;align-items:center;gap:2px;padding:7px 8px;font-size:12px;text-align:center}
+.row.h{font:600 10px Rajdhani;letter-spacing:.08em;color:#7d9199;text-transform:uppercase;padding:9px 8px}
+.num{font-family:Rajdhani;font-weight:600;font-size:14px}
+.pitch{background-image:repeating-linear-gradient(90deg,#00ff8508 0 38px,transparent 38px 76px)}
+.bk{display:flex;gap:18px;overflow-x:auto;padding:6px 2px 14px;align-items:stretch}.bk>div{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:150px}
+.bkc{border-left:3px solid #1c2d33}.bkc.w{border-color:#00ff85}
+</style></head>
+<body class="min-h-screen pb-24 md:pb-8" x-data="app()" x-init="init()">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10"/></symbol>
+<symbol id="i-lg" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a3 3 0 0 0 4 3M16 6h4v2a3 3 0 0 1-4 3M12 14v4M8 20h8"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.8z"/></symbol>
+<symbol id="i-mv" viewBox="0 0 24 24"><path d="M7 20V6M3 10l4-4 4 4M17 4v14M13 14l4 4 4-4"/></symbol>
+<symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+<symbol id="i-adm" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM9 12l2 2 4-4"/></symbol>
+<symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 8 4 3-1.5 5h-5L8 11zM12 3v5M16 11l5-1.5M14.5 16l3 4M9.5 16l-3 4M8 11 3 9.5"/></symbol>
+<symbol id="i-l" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+<symbol id="i-dn" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-chk" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="dls" viewBox="0 0 48 48"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset="1" stop-color="#0b1b4a"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#dg)"/><circle cx="24" cy="18" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="m24 13 4 3-1.5 5h-5L20 16z" fill="#fff"/><text x="24" y="41" text-anchor="middle" font-family="Rajdhani" font-weight="700" font-size="12" fill="#fff">DLS 26</text></symbol>
+</defs></svg>
+
+<header class="sticky top-0 z-30 backdrop-blur bg-ink/85 border-b border-line" style="padding-top:env(safe-area-inset-top)">
+ <div class="max-w-6xl mx-auto px-4 h-14 flex items-center gap-3">
+  <div class="flex items-center gap-2 cursor-pointer" @click="go('home')">
+   <template x-if="DLS_ICON"><img :src="DLS_ICON" class="w-8 h-8 rounded-lg" alt="DLS 26"></template>
+   <template x-if="!DLS_ICON"><svg class="w-8 h-8"><use href="#dls"/></svg></template>
+   <span class="f text-2xl font-bold tracking-wide text-white">LEAGUE<span class="text-brand"> HUB</span></span></div>
+  <nav class="hidden md:flex ml-6 gap-1"><template x-for="t in tabs" :key="t[0]"><button class="nav flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-card2 f font-semibold tracking-wide" :class="{on:view==t[0]}" @click="go(t[0])"><svg class="ic"><use :href="'#'+t[2]"/></svg><span x-text="t[1]"></span></button></template></nav>
+  <button class="btn ml-auto" x-show="!user" @click="go('me')">Sign in</button>
+  <span class="ml-auto flex items-center gap-2" x-show="user"><span x-html="crest(me?.team_name,me?.logo_url,28)"></span><span class="text-sm font-semibold hidden sm:inline" x-text="me?.team_name"></span><span x-show="isAdmin" class="chip bg-amber-400/15 text-amber-300">Admin</span></span>
+ </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 pt-4">
+ <div x-show="loading" class="space-y-3"><div class="shimmer h-36"></div><div class="grid grid-cols-2 gap-3"><template x-for="i in 4"><div class="shimmer h-20"></div></template></div><template x-for="i in 4"><div class="shimmer h-14"></div></template></div>
+ <div x-show="!loading" x-cloak class="fade space-y-4">
+
+ <!-- HOME -->
+ <section x-show="view=='home'" class="space-y-4">
+  <div class="card p-5 shine pitch flex items-center gap-4">
+   <template x-if="DLS_ICON"><img :src="DLS_ICON" class="w-16 h-16 rounded-2xl float" alt="DLS 26"></template>
+   <template x-if="!DLS_ICON"><svg class="w-16 h-16 float"><use href="#dls"/></svg></template>
+   <div class="flex-1"><div class="text-xs text-brand font-semibold tracking-widest flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-brand pulse"></span>SEASON 1 · REGISTRATION OPEN</div>
+    <h1 class="f text-3xl md:text-4xl font-bold leading-none mt-1">Build your club. Win your league. Reach legendary.</h1>
+    <div class="flex gap-2 mt-3"><button class="btn go" @click="go('leagues')"><svg class="ic" style="width:16px;height:16px"><use href="#i-lg"/></svg>Browse leagues</button><button class="btn" x-show="!user" @click="go('me')">Join the hub</button></div></div></div>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3"><template x-for="s in tiles"><div class="card p-4 tile"><svg class="ic text-brand absolute right-3 top-3 opacity-40" :class="s[2]"><use :href="'#'+s[3]"/></svg><div class="text-[11px] text-gray-400 uppercase tracking-wider" x-text="s[0]"></div><div class="f text-4xl font-bold text-brand" x-text="s[1]"></div></div></template></div>
+  <div x-show="user && myApproved.length" class="space-y-2"><h2 class="f text-xl font-bold">My season</h2>
+   <div class="grid md:grid-cols-2 gap-3"><template x-for="m in myApproved" :key="m.id"><div class="card p-4 tile mine cursor-pointer" @click="open(m.league_id)">
+    <div class="flex justify-between items-start"><div><b class="f text-xl leading-none" x-text="L(m.league_id)?.name"></b><div class="text-xs text-gray-400" x-text="'Season '+L(m.league_id)?.season_number"></div></div>
+     <div class="text-right" x-show="myRow(m.league_id)"><div class="f text-3xl font-bold leading-none flex items-center gap-1 justify-end" :class="mvc(myRow(m.league_id))"><svg class="ic" :class="mvk(myRow(m.league_id))=='up'?'bounceY':mvk(myRow(m.league_id))=='down'?'bounceD':''" x-show="mvk(myRow(m.league_id))!='same'"><use :href="mvk(myRow(m.league_id))=='up'?'#i-up':'#i-dn'"/></svg><i x-show="mvk(myRow(m.league_id))=='same'" class="w-2.5 h-2.5 rounded-full bg-gray-500 inline-block"></i><span x-text="ord(myRow(m.league_id)?.pos)"></span></div></div></div>
+    <div class="mt-3" x-html="myProg(L(m.league_id))"></div></div></template></div></div>
+  <div x-show="user && !myApproved.length && myMem.length" class="card p-4 text-sm text-gray-300">Your application is waiting for admin approval.</div>
+  <div class="flex items-center justify-between"><h2 class="f text-xl font-bold">Divisions</h2><button class="btn" @click="go('leagues')">All leagues</button></div>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3"><template x-for="l in leagues.filter(x=>x.category=='League').slice(0,4)" :key="'h'+l.id"><div class="card p-4 tile cursor-pointer" @click="open(l.id)" :style="'border-top:3px solid '+accent(l)"><svg class="ic float" style="width:30px;height:30px" :style="'color:'+accent(l)"><use href="#i-lg"/></svg><b class="f text-lg block mt-1 leading-tight" x-text="l.name"></b><div class="text-xs text-gray-400" x-text="cnt(l.id)+'/'+l.total_slots+' players'"></div></div></template></div>
+ </section>
+
+ <!-- LEAGUES -->
+ <section x-show="view=='leagues'" class="space-y-3">
+  <div class="flex gap-2 overflow-x-auto"><template x-for="c in ['all','League','Knock Outs','soon','active','completed']"><button class="btn" :class="{on:fl==c}" @click="fl=c" x-text="c=='all'?'All':c"></button></template></div>
+  <div class="grid md:grid-cols-2 gap-3"><template x-for="l in shown" :key="l.id"><div class="card p-4 tile space-y-2.5" :class="{mine:mem(l.id)?.status=='approved'}" :style="'border-top:3px solid '+accent(l)">
+   <div class="flex justify-between items-start gap-2"><div class="flex items-center gap-3"><svg class="ic float" style="width:34px;height:34px" :style="'color:'+accent(l)"><use :href="l.category=='League'?'#i-lg':'#i-bolt'"/></svg><div><b class="f text-2xl leading-none" x-text="l.name"></b><div class="text-xs text-gray-400" x-text="'Season '+l.season_number+' · '+l.category"></div></div></div>
+    <span class="chip" :class="chipc(l.status)" x-text="l.status"></span></div>
+   <p class="text-sm text-gray-400 min-h-[2.5rem]" x-text="l.description||(l.category=='Knock Outs'?'Win or go home. One bracket, one champion.':'')"></p>
+   <template x-if="mem(l.id)?.status=='approved' && myRow(l.id)"><div class="flex items-center gap-3 bg-brand/10 rounded-xl px-3 py-2"><span x-html="crest(me?.team_name,me?.logo_url,26)"></span><div class="flex-1 text-xs"><div class="font-semibold text-brand">Your position</div><div class="text-gray-400" x-text="mvk(myRow(l.id))=='up'?'Moved up':mvk(myRow(l.id))=='down'?'Dropped down':'Holding steady'"></div></div>
+    <div class="f text-3xl font-bold flex items-center gap-1" :class="mvc(myRow(l.id))"><svg class="ic" :class="mvk(myRow(l.id))=='up'?'bounceY':'bounceD'" x-show="mvk(myRow(l.id))!='same'"><use :href="mvk(myRow(l.id))=='up'?'#i-up':'#i-dn'"/></svg><i x-show="mvk(myRow(l.id))=='same'" class="w-2.5 h-2.5 rounded-full bg-gray-500 inline-block"></i><span x-text="ord(myRow(l.id).pos)"></span></div></div></template>
+   <div x-show="mem(l.id)?.status=='approved'" x-html="myProg(l)"></div>
+   <div><div class="h-1.5 rounded bg-card2 overflow-hidden"><div class="h-full bg-brand transition-all duration-700" :style="'width:'+Math.min(100,cnt(l.id)/l.total_slots*100)+'%'"></div></div><div class="text-[11px] text-gray-400 mt-1" x-text="cnt(l.id)+' / '+l.total_slots+' slots filled'"></div></div>
+   <div class="flex items-center gap-2"><button class="btn flex-1" @click="open(l.id)">View</button>
+    <template x-if="mem(l.id)"><span class="chip" :class="chipc(mem(l.id).status)" x-text="mem(l.id).status"></span></template>
+    <template x-if="user && !mem(l.id) && l.status!='completed'"><button class="btn go flex-1" :disabled="!!blocked(l)||busy" @click="join(l.id)"><svg class="ic" style="width:15px;height:15px" x-show="blocked(l)"><use href="#i-lock"/></svg><span x-text="blocked(l)?'Locked':'Join league'"></span></button></template>
+    <template x-if="!user && l.status!='completed'"><button class="btn go flex-1" @click="go('me')">Sign in to join</button></template></div>
+   <div x-show="user && !mem(l.id) && blocked(l)" class="text-[11px] text-amber-300" x-text="'You are already in '+blocked(l)?.name+' for Season '+l.season_number+'.'"></div>
+  </div></template></div>
+ </section>
+
+ <!-- LEAGUE DETAIL -->
+ <section x-show="view=='league' && lg" class="space-y-3">
+  <button class="btn" @click="go('leagues')"><svg class="ic" style="width:16px;height:16px"><use href="#i-l"/></svg>Leagues</button>
+  <div class="card p-4 shine" :style="'border-top:3px solid '+accent(lg)"><div class="flex justify-between items-start"><div><h2 class="f text-3xl font-bold leading-none" x-text="lg?.name"></h2><div class="text-xs text-gray-400" x-text="'Season '+lg?.season_number+' · '+lg?.category+(lg?.divisions?' · Tier '+lg.divisions.tier:'')"></div></div><span class="chip" :class="chipc(lg?.status)" x-text="lg?.status"></span></div>
+   <div class="mt-3"><div class="flex justify-between text-xs text-gray-400 mb-1"><span>League progress</span><span x-text="lgPct+'% · '+lgRes.length+' / '+(lg?lg.total_slots*(lg.total_slots-1):0)+' matches'"></span></div><div class="h-2 rounded bg-card2 overflow-hidden"><div class="h-full bg-gradient-to-r from-brand to-emerald-300 transition-all duration-700" :style="'width:'+lgPct+'%'"></div></div></div>
+   <div x-show="mem(lid)?.status=='approved'" class="mt-3" x-html="myProg(lg)"></div>
+   <div class="grid grid-cols-3 gap-2 mt-3 text-center"><template x-for="s in lgTiles"><div class="bg-card2 rounded-lg py-2"><div class="text-[10px] text-gray-400 uppercase" x-text="s[0]"></div><div class="f text-xl font-bold text-brand" x-text="s[1]"></div></div></template></div></div>
+  <div class="flex gap-2 overflow-x-auto"><template x-for="t in lgTabs"><button class="btn capitalize" :class="{on:lt==t}" @click="lt=t" x-text="t"></button></template></div>
+
+  <div class="card overflow-hidden" x-show="lt=='table'">
+   <div class="row h"><span>#</span><span class="text-left">Club</span><span>P</span><span>W</span><span>D</span><span>L</span><span>GF</span><span>GA</span><span>GD</span><span>Pts</span></div>
+   <template x-for="r in tbl" :key="r.id"><div class="row border-t border-line/60" :class="{hl:r.user_id==user?.id}">
+    <span class="relative"><i class="absolute -left-2 top-0 bottom-0 w-1 rounded" :class="zone(r.pos)"></i><b class="f" x-text="r.pos"></b></span>
+    <span class="flex items-center gap-1.5 min-w-0 text-left"><span x-html="crest(r.team_name,r.logo_url,20)"></span><span class="truncate font-medium" x-text="r.team_name"></span></span>
+    <span class="num" x-text="r.played"></span><span class="num" x-text="r.won"></span><span class="num" x-text="r.drawn"></span><span class="num" x-text="r.lost"></span><span class="num" x-text="r.gs"></span><span class="num" x-text="r.ga"></span>
+    <span class="num" :class="r.gd>0?'text-brand':r.gd<0?'text-rose-400':''" x-text="(r.gd>0?'+':'')+r.gd"></span><span class="num text-white text-base" x-text="r.points"></span></div></template>
+   <div x-show="!tbl.length" class="p-8 text-center text-sm text-gray-400">No approved players yet.</div>
+   <div class="flex flex-wrap gap-x-4 gap-y-1 p-3 text-[11px] text-gray-400 border-t border-line"><span><i class="inline-block w-2 h-2 rounded bg-brand mr-1"></i>Promotion / top tier</span><span><i class="inline-block w-2 h-2 rounded bg-rose-500 mr-1"></i>Relegation</span><span><i class="inline-block w-2 h-2 rounded bg-gray-500 mr-1"></i>Safe at the bottom</span></div></div>
+
+  <div class="space-y-3" x-show="lt=='fixtures'||lt=='results'">
+   <div x-show="isAdmin" class="text-xs text-amber-300 flex items-center gap-1"><svg class="ic" style="width:14px;height:14px"><use href="#i-bolt"/></svg>Admin: tap any match to enter or overwrite the score.</div>
+   <template x-for="g in mgroups" :key="lt+g[0]"><div class="card overflow-hidden"><div class="px-3 py-2 border-b border-line f font-bold text-brand" x-text="'Matchday '+g[0]"></div>
+    <template x-for="m in g[1]" :key="m.id"><div class="grid grid-cols-[1fr_84px_1fr] items-center gap-2 px-3 py-2.5 border-b border-line/60 last:border-0" :class="{hl:m.home_user==user?.id||m.away_user==user?.id,'cursor-pointer hover:bg-card2':isAdmin}" @click="isAdmin&&edit(m)">
+     <div class="flex items-center justify-end gap-2 min-w-0"><span class="truncate text-sm font-medium" :class="{'text-brand':m.home_user==user?.id}" x-text="m.home_name"></span><span x-html="crest(m.home_name,m.home_logo,24)"></span></div>
+     <div class="text-center"><div class="f text-lg font-bold rounded-md py-0.5" :class="m.h_score!=null?'bg-card2 text-white':'text-brand'" x-text="m.h_score!=null?m.h_score+' - '+m.a_score:'VS'"></div>
+      <div x-show="m.submitted_at" class="text-[10px] text-amber-300 flex items-center justify-center gap-0.5"><svg class="ic" style="width:10px;height:10px"><use href="#i-clock"/></svg><span x-text="'FT · '+left(m)"></span></div></div>
+     <div class="flex items-center gap-2 min-w-0"><span x-html="crest(m.away_name,m.away_logo,24)"></span><span class="truncate text-sm font-medium" :class="{'text-brand':m.away_user==user?.id}" x-text="m.away_name"></span></div></div></template></div></template>
+   <div x-show="!mgroups.length" class="card p-8 text-center text-sm text-gray-400" x-text="lt=='fixtures'?'No fixtures scheduled.':'No results yet.'"></div></div>
+
+  <div class="card" x-show="lt=='players'"><template x-for="m in lgMem" :key="m.id"><div class="flex items-center gap-3 px-3 py-2.5 border-b border-line/60 last:border-0" :class="{hl:m.user_id==user?.id}"><span x-html="crest(m.team_name,m.logo_url,28)"></span><span class="flex-1 text-sm font-medium" x-text="m.team_name"></span><span class="text-xs text-gray-400" x-text="'@'+m.username"></span><span class="chip" :class="chipc(m.status)" x-text="m.status"></span></div></template></div>
+
+  <div x-show="lt=='bracket'" class="card p-3">
+   <template x-if="bk"><div class="bk"><template x-for="(col,ci) in bk.cols" :key="ci"><div>
+    <div class="text-center f font-bold text-brand text-sm" x-text="col[0].round_name"></div>
+    <template x-for="k in col" :key="k.id"><div class="card bkc p-2 text-xs cursor-pointer" :class="{w:k.h_score!=null,'mine':k.home_user==user?.id||k.away_user==user?.id}" @click="isAdmin&&koEdit(k)">
+     <div class="flex justify-between gap-2 py-0.5" :class="k.h_score>k.a_score?'text-brand font-bold':''"><span class="truncate" x-text="k.home_name||'TBD'"></span><b x-text="k.h_score??'-'"></b></div>
+     <div class="flex justify-between gap-2 py-0.5 border-t border-line/60" :class="k.a_score>k.h_score?'text-brand font-bold':''"><span class="truncate" x-text="k.away_name||'TBD'"></span><b x-text="k.a_score??'-'"></b></div></div></template>
+    <svg x-show="col[0].round_name=='Final'" class="ic float text-amber-300 self-center" style="width:40px;height:40px"><use href="#i-lg"/></svg></div></template></div></template>
+   <div x-show="!bk" class="p-8 text-center text-sm text-gray-400">The bracket appears once the admin draws it.</div></div>
+ </section>
+
+ <!-- HALL OF FAME -->
+ <section x-show="view=='hall'" class="space-y-3"><h2 class="f text-2xl font-bold">Hall of Fame</h2>
+  <div class="grid md:grid-cols-2 gap-3"><template x-for="h in hall" :key="h.id"><div class="card p-4 flex items-center gap-4 shine"><span x-html="crest(h.team_name,h.logo_url,48)"></span><div class="flex-1"><b class="f text-xl" x-text="h.team_name"></b><div class="text-xs text-gray-400" x-text="h.league_name+' · Season '+h.season_number"></div><div class="text-xs mt-1" x-text="h.wins+'W '+h.draws+'D '+h.losses+'L · '+h.points+' pts'"></div></div><svg class="ic text-amber-300 float" style="width:32px;height:32px"><use href="#i-star"/></svg></div></template></div>
+  <div x-show="!hall.length" class="card p-8 text-center text-sm text-gray-400">Champions appear here when a season is closed.</div></section>
+
+ <!-- LADDER -->
+ <section x-show="view=='moves'" class="space-y-4"><h2 class="f text-2xl font-bold">Promotion &amp; Relegation</h2>
+  <div class="card p-4"><h3 class="f text-lg font-bold mb-2">The ladder</h3>
+   <template x-for="d in divisions" :key="d.id"><div class="flex items-center gap-3 py-2.5 border-b border-line/60 last:border-0"><span class="f text-2xl w-8" :style="'color:'+accent({divisions:d})" x-text="d.tier"></span><b class="flex-1" x-text="d.name"></b><span class="chip bg-brand/15 text-brand" x-text="d.promote_slots?'Top '+d.promote_slots+' up':'Top 4 stay'"></span><span class="chip bg-rose-500/15 text-rose-400" x-text="d.relegate_slots?'Bottom '+d.relegate_slots+' down':'Bottom 4 stay'"></span></div></template></div>
+  <div class="card"><div class="p-3 border-b border-line f text-lg font-bold">Movements</div>
+   <template x-for="m in moves" :key="m.id"><div class="flex items-center gap-3 px-3 py-2.5 border-b border-line/60 last:border-0"><span x-html="crest(m.userinfo?.team_name,m.userinfo?.logo_url,26)"></span><div class="flex-1 min-w-0"><div class="text-sm font-medium truncate" x-text="m.userinfo?.team_name"></div><div class="text-xs text-gray-400" x-text="(m.leagues?.name||'')+' S'+m.season_number+' · finished '+ord(m.final_position)+' → '+(m.divisions?.name||'—')"></div></div><span class="chip" :class="m.kind=='promoted'?'bg-brand/15 text-brand':m.kind=='relegated'?'bg-rose-500/15 text-rose-400':'bg-card2 text-gray-400'" x-text="m.kind"></span></div></template>
+   <div x-show="!moves.length" class="p-6 text-center text-sm text-gray-400">No movements yet.</div></div></section>
+
+ <!-- ACCOUNT -->
+ <section x-show="view=='me'" class="space-y-3 max-w-md mx-auto">
+  <div class="card p-5 space-y-3" x-show="!user">
+   <div class="flex gap-2"><button class="btn flex-1" :class="{on:mode=='in'}" @click="mode='in'">Sign in</button><button class="btn flex-1" :class="{on:mode=='up'}" @click="mode='up'">Create account</button></div>
+   <input class="inp" type="email" placeholder="Email" x-model="f.email" autocomplete="email">
+   <input class="inp" type="password" placeholder="Password (6+ characters)" x-model="f.password" autocomplete="current-password">
+   <template x-if="mode=='up'"><div class="space-y-3">
+    <div><input class="inp" :class="{ok:av.u=='ok',no:av.u=='taken'||av.u=='bad'}" placeholder="Username (letters, numbers, _)" x-model="f.username" maxlength="20" @input="chk('u')">
+     <div class="text-xs mt-1 h-4 flex items-center gap-1" x-show="av.u!='idle'"><span x-show="av.u=='checking'" class="sp text-gray-400"></span><svg class="ic text-brand" style="width:14px;height:14px" x-show="av.u=='ok'"><use href="#i-chk"/></svg><svg class="ic text-rose-400" style="width:14px;height:14px" x-show="av.u=='taken'||av.u=='bad'"><use href="#i-x"/></svg><span :class="av.u=='ok'?'text-brand':av.u=='checking'?'text-gray-400':'text-rose-400'" x-text="{checking:'Checking availability…',ok:'Username available',taken:'Username already taken',bad:'3-20 letters, numbers or _'}[av.u]"></span></div></div>
+    <div><input class="inp" :class="{ok:av.t=='ok',no:av.t=='taken'||av.t=='bad'}" placeholder="Team name" x-model="f.team" maxlength="30" @input="chk('t')">
+     <div class="text-xs mt-1 h-4 flex items-center gap-1" x-show="av.t!='idle'"><span x-show="av.t=='checking'" class="sp text-gray-400"></span><svg class="ic text-brand" style="width:14px;height:14px" x-show="av.t=='ok'"><use href="#i-chk"/></svg><svg class="ic text-rose-400" style="width:14px;height:14px" x-show="av.t=='taken'||av.t=='bad'"><use href="#i-x"/></svg><span :class="av.t=='ok'?'text-brand':av.t=='checking'?'text-gray-400':'text-rose-400'" x-text="{checking:'Checking availability…',ok:'Team name available',taken:'Team name already taken',bad:'2-30 characters'}[av.t]"></span></div></div>
+    <label class="btn w-full cursor-pointer"><span x-text="logoFile?logoFile.name:'Choose club logo (optional)'"></span><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" @change="logoFile=$event.target.files[0]"></label></div></template>
+   <button class="btn go w-full !py-3" :disabled="busy||(mode=='up'&&(av.u!='ok'||av.t!='ok'))" @click="mode=='in'?signIn():signUp()"><span x-show="busy" class="sp"></span><span x-text="mode=='in'?'Sign in':'Create my club'"></span></button></div>
+  <div class="card p-5 space-y-3" x-show="user"><div class="flex items-center gap-4"><span x-html="crest(me?.team_name,me?.logo_url,64)"></span><div class="flex-1 min-w-0"><h3 class="f text-2xl font-bold leading-none truncate" x-text="me?.team_name"></h3><div class="text-xs text-gray-400 truncate" x-text="'@'+me?.username+' · '+user?.email"></div></div></div>
+   <div><input class="inp" :class="{ok:av.t=='ok',no:av.t=='taken'||av.t=='bad'}" placeholder="Team name" x-model="f.team" maxlength="30" @input="chk('t')">
+    <div class="text-xs mt-1 h-4" x-show="av.t!='idle'&&f.team!=me?.team_name"><span :class="av.t=='ok'?'text-brand':av.t=='checking'?'text-gray-400':'text-rose-400'" x-text="{checking:'Checking availability…',ok:'Team name available',taken:'Team name already taken',bad:'2-30 characters'}[av.t]"></span></div></div>
+   <button class="btn go w-full" :disabled="busy||f.team==me?.team_name||av.t!='ok'" @click="saveTeam()">Save team name</button>
+   <label class="btn w-full cursor-pointer">Upload club logo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" @change="uploadLogo($event)"></label>
+   <button class="btn bad w-full" @click="signOut()">Sign out</button></div>
+ </section>
+
+ <!-- ADMIN -->
+ <section x-show="view=='admin' && isAdmin" class="space-y-4"><h2 class="f text-2xl font-bold">Admin</h2>
+  <div class="card p-4 space-y-2"><h3 class="f text-lg font-bold">New competition</h3>
+   <input class="inp" placeholder="Name" x-model="a.name"><div class="grid grid-cols-3 gap-2"><input class="inp" type="number" placeholder="Season" x-model.number="a.season"><input class="inp" type="number" placeholder="Slots" x-model.number="a.slots"><select class="inp" x-model="a.cat"><option>League</option><option>Knock Outs</option></select></div>
+   <select class="inp" x-model="a.div"><option value="">No division</option><template x-for="d in divisions"><option :value="d.id" x-text="'Tier '+d.tier+' · '+d.name"></option></template></select>
+   <input class="inp" placeholder="Short description" x-model="a.desc"><button class="btn go w-full" @click="createLeague()">Create</button></div>
+  <div class="card p-4 space-y-2"><h3 class="f text-lg font-bold">Manage</h3>
+   <select class="inp" x-model="a.lid"><option value="">Select competition</option><template x-for="l in leagues"><option :value="l.id" x-text="l.name+' · S'+l.season_number"></option></template></select>
+   <div x-show="a.lid" class="space-y-3">
+    <div class="flex gap-2 flex-wrap"><template x-for="s in ['soon','active','completed']"><button class="btn" :class="{on:L(a.lid)?.status==s}" @click="setStatus(s)" x-text="s"></button></template>
+     <button class="btn" x-show="L(a.lid)?.category=='League'" @click="genFixtures()">Generate fixtures</button><button class="btn" x-show="L(a.lid)?.category=='Knock Outs'" @click="genBracket()">Draw bracket</button><button class="btn bad" x-show="L(a.lid)?.category=='League'" @click="endSeason()">Close season</button></div>
+    <div><div class="text-xs text-gray-400 mb-1">Applications</div><template x-for="m in members.filter(x=>x.league_id==a.lid)" :key="m.id"><div class="flex items-center gap-2 py-1.5 border-b border-line/60"><span class="flex-1 text-sm" x-text="m.team_name"></span><span class="chip" :class="chipc(m.status)" x-text="m.status"></span><button class="btn go !py-1" @click="setMem(m.id,'approved')">✓</button><button class="btn bad !py-1" @click="setMem(m.id,'rejected')">✕</button></div></template></div>
+    <button class="btn w-full" @click="open(a.lid);lt='fixtures'">Open fixtures to enter results</button></div></div>
+ </section>
+ </div>
+</main>
+
+<!-- SCORE MODAL (admin) -->
+<div x-show="modal" x-cloak class="fixed inset-0 z-50 grid place-items-center p-4 bg-black/70 backdrop-blur-sm" @click.self="modal=null">
+ <div class="card p-5 w-full max-w-sm space-y-4 fade" x-show="modal">
+  <div class="text-center"><div class="text-xs text-brand tracking-widest font-semibold" x-text="modal?.t=='ko'?'KNOCKOUT RESULT':'MATCH RESULT'"></div><div class="text-[11px] text-gray-400">Submitting again overwrites the previous score</div></div>
+  <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center"><div class="text-sm font-semibold truncate" x-text="modal?.home_name"></div><span class="f text-gray-500">VS</span><div class="text-sm font-semibold truncate" x-text="modal?.away_name"></div>
+   <input type="number" min="0" inputmode="numeric" class="inp f !text-3xl text-center font-bold" x-model.number="modal.h"><span></span><input type="number" min="0" inputmode="numeric" class="inp f !text-3xl text-center font-bold" x-model.number="modal.a"></div>
+  <div class="flex gap-2"><button class="btn flex-1" @click="modal=null">Cancel</button><button class="btn go flex-1" :disabled="busy" @click="submitModal()"><span x-show="busy" class="sp"></span>Submit result</button></div></div></div>
+
+<div x-show="msg" x-cloak class="fixed left-1/2 -translate-x-1/2 bottom-24 md:bottom-8 z-[60] px-4 py-2 rounded-full text-sm font-semibold shadow-lg fade" :class="err?'bg-rose-500 text-white':'bg-brand text-ink'" x-text="msg"></div>
+<nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-ink/95 backdrop-blur border-t border-line flex" style="padding-bottom:env(safe-area-inset-bottom)">
+ <template x-for="t in tabs" :key="t[0]"><button class="nav flex-1 flex flex-col items-center gap-0.5 py-2" :class="{on:view==t[0]}" @click="go(t[0])"><svg class="ic"><use :href="'#'+t[2]"/></svg><span class="text-[10px] font-semibold" x-text="t[1]"></span></button></template></nav>
+
+<script>
+/* Supabase project: aldrinepro24@gmail.com's Project (public anon key is safe to ship; RLS protects the data) */
+const SB_URL='https://moqhqtpawxwsfqfgyied.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1vcWhxdHBhd3h3c2ZxZmd5aWVkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMwMDQxMDQsImV4cCI6MjA4ODU4MDEwNH0.sf3fi1GhXWW7BWaUGqgfdQDkP1yf3GuHBa56DVUWBZo';
+/* Paste the DLS 26 Play Store icon URL here (or a PNG you uploaded to the "logos" bucket). Empty = built-in DLS 26 badge. */
+const DLS_ICON_URL='';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function app(){return{
+ DLS_ICON:DLS_ICON_URL,view:'home',loading:true,busy:false,user:null,me:null,isAdmin:false,mode:'in',lid:null,lt:'table',fl:'all',msg:'',err:false,now:Date.now(),modal:null,logoFile:null,
+ leagues:[],divisions:[],members:[],standings:[],results:[],fixtures:[],knock:[],hall:[],moves:[],
+ f:{email:'',password:'',username:'',team:''},av:{u:'idle',t:'idle'},
+ a:{name:'',season:1,slots:10,cat:'League',div:'',desc:'',lid:''},
+ get tabs(){const t=[['home','Home','i-home'],['leagues','Leagues','i-lg'],['hall','Fame','i-star'],['moves','Ladder','i-mv'],['me','Account','i-me']];if(this.isAdmin)t.push(['admin','Admin','i-adm']);return t},
+ async init(){
+  const {data}=await sb.auth.getSession();this.user=data.session?.user||null;await this.loadMe();
+  sb.auth.onAuthStateChange(async(e,s)=>{const u=s?.user||null;if((u?.id)!==(this.user?.id)){this.user=u;await this.loadMe();await this.load(true)}});
+  await sb.rpc('purge_fixtures');await this.load();
+  setInterval(()=>{this.now=Date.now();if(!this._pg&&this.fixtures.some(x=>this.expired(x))){this._pg=true;sb.rpc('purge_fixtures').then(()=>this.load(true)).finally(()=>this._pg=false)}},1000);
+  setInterval(()=>this.load(true),60000);
+ },
+ toast(m,e=false){this.msg=m;this.err=e;clearTimeout(this._t);this._t=setTimeout(()=>this.msg='',3800)},
+ go(v){this.view=v;scrollTo({top:0,behavior:'smooth'})},
+ open(id){this.lid=id;this.lt=this.L(id)?.category=='Knock Outs'?'bracket':'table';this.go('league')},
+ async rows(p){const {data,error}=await p;if(error){console.error(error);return[]}return data||[]},
+ async load(silent){
+  if(!silent)this.loading=true;
+  const [l,d,m,s,r,x,k,h,v]=await Promise.all([
+   this.rows(sb.from('leagues').select('*,divisions(name,tier,promote_slots,relegate_slots)').order('season_number').order('created_at')),
+   this.rows(sb.from('divisions').select('*').order('tier')),
+   this.rows(sb.from('members_view').select('*')),this.rows(sb.from('standings_table').select('*')),
+   this.rows(sb.from('results_view').select('*')),this.rows(sb.from('fixtures_view').select('*')),
+   this.rows(sb.from('knockouts_view').select('*')),
+   this.rows(sb.from('hall_of_fame').select('*').order('season_number',{ascending:false})),
+   this.rows(sb.from('movements').select('*,userinfo(team_name,logo_url),leagues!from_league_id(name),divisions!to_division_id(name)').order('created_at',{ascending:false}))]);
+  l.sort((a,b)=>(a.divisions?.tier||99)-(b.divisions?.tier||99)||a.season_number-b.season_number);
+  Object.assign(this,{leagues:l,divisions:d,members:m,standings:s,results:r,fixtures:x,knock:k,hall:h,moves:v});this.loading=false},
+ async loadMe(){
+  if(!this.user){this.me=null;this.isAdmin=false;return}
+  const {data}=await sb.from('userinfo').select('*').eq('id',this.user.id).maybeSingle();this.me=data;this.f.team=data?.team_name||'';
+  const a=await sb.from('admins').select('user_id').eq('user_id',this.user.id).maybeSingle();this.isAdmin=!!a.data},
+ /* availability */
+ chk(k){const key=k=='u'?'username':'team',v=this.f[key],t='_c'+k;clearTimeout(this[t]);
+  if(!v){this.av[k]='idle';return}
+  if(k=='u'?!/^[A-Za-z0-9_]{3,20}$/.test(v):(v.trim().length<2||v.length>30)){this.av[k]='bad';return}
+  this.av[k]='checking';
+  this[t]=setTimeout(async()=>{const {data,error}=await sb.rpc('name_available',{p_username:k=='u'?v:null,p_team:k=='t'?v.trim():null,p_self:this.user?.id||null});
+   if(this.f[key]!==v)return;this.av[k]=error?'bad':(data[key]?'ok':'taken')},450)},
+ /* auth */
+ async signUp(){const f=this.f;if(this.av.u!='ok'||this.av.t!='ok'||!f.email||f.password.length<6)return this.toast('Complete all fields (password 6+)',true);
+  this.busy=true;const {data,error}=await sb.auth.signUp({email:f.email,password:f.password,options:{data:{username:f.username,team_name:f.team.trim()}}});
+  if(error){this.busy=false;return this.toast(error.message,true)}
+  let s=data.session;if(!s){const r=await sb.auth.signInWithPassword({email:f.email,password:f.password});if(r.error){this.busy=false;return this.toast(r.error.message,true)}s=r.data.session}
+  if(this.logoFile){try{await this.pushLogo(s.user.id,this.logoFile)}catch(e){console.error(e)}}
+  location.href=location.pathname},
+ async signIn(){this.busy=true;const {error}=await sb.auth.signInWithPassword({email:this.f.email,password:this.f.password});this.busy=false;if(error)return this.toast(error.message,true);location.href=location.pathname},
+ async signOut(){await sb.auth.signOut();location.href=location.pathname},
+ async saveTeam(){this.busy=true;const {error}=await sb.from('userinfo').update({team_name:this.f.team.trim()}).eq('id',this.user.id);this.busy=false;
+  if(error)return this.toast(/duplicate|unique/.test(error.message)?'That team name is taken':error.message,true);await this.loadMe();await this.load(true);this.av.t='idle';this.toast('Team name saved')},
+ async pushLogo(uid,file){const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'}[file.type];if(!ext)throw new Error('Use PNG, JPG, WEBP or GIF');if(file.size>2097152)throw new Error('Max 2 MB');
+  const p=uid+'/logo-'+Date.now()+'.'+ext;const up=await sb.storage.from('logos').upload(p,file,{contentType:file.type});if(up.error)throw up.error;
+  const url=sb.storage.from('logos').getPublicUrl(p).data.publicUrl;const {error}=await sb.from('userinfo').update({logo_url:url}).eq('id',uid);if(error)throw error},
+ async uploadLogo(e){const file=e.target.files[0];if(!file)return;try{await this.pushLogo(this.user.id,file);await this.loadMe();await this.load(true);this.toast('Logo updated')}catch(x){this.toast(x.message,true)}e.target.value=''},
+ /* leagues */
+ async join(id){this.busy=true;const {error}=await sb.rpc('join_league',{p_league:id});this.busy=false;if(error)return this.toast(error.message,true);this.toast('Application sent. Waiting for approval');await this.load(true)},
+ L(id){return this.leagues.find(l=>l.id==id)},
+ get lg(){return this.L(this.lid)},
+ mem(id){return this.user&&this.members.find(m=>m.league_id==id&&m.user_id==this.user.id)},
+ cnt(id){return this.members.filter(m=>m.league_id==id&&m.status=='approved').length},
+ appr(id){return this.members.filter(m=>m.league_id==id&&m.status=='approved')},
+ get myMem(){return this.user?this.members.filter(m=>m.user_id==this.user.id):[]},
+ get myApproved(){return this.myMem.filter(m=>m.status=='approved')},
+ blocked(l){const m=this.myApproved.find(m=>{const x=this.L(m.league_id);return x&&x.id!=l.id&&x.category==l.category&&x.season_number==l.season_number});return m?this.L(m.league_id):null},
+ get shown(){return this.leagues.filter(l=>this.fl=='all'||l.category==this.fl||l.status==this.fl)},
+ get lgTabs(){return this.lg?.category=='Knock Outs'?['bracket','players']:['table','fixtures','results','players']},
+ get tbl(){return this.standings.filter(s=>s.league_id==this.lid).sort((a,b)=>a.pos-b.pos||a.team_name.localeCompare(b.team_name))},
+ get lgRes(){return this.results.filter(x=>x.league_id==this.lid)},
+ get lgMem(){return this.members.filter(m=>m.league_id==this.lid)},
+ get mgroups(){const src=this.lt=='results'?this.lgRes:this.fixtures.filter(x=>x.league_id==this.lid&&!this.expired(x));const g={};src.forEach(x=>(g[x.matchday]=g[x.matchday]||[]).push(x));return Object.entries(g).sort((a,b)=>this.lt=='results'?b[0]-a[0]:a[0]-b[0])},
+ get lgPct(){const l=this.lg;return l?Math.min(100,Math.round(this.lgRes.length/(l.total_slots*(l.total_slots-1))*100)):0},
+ get bk(){const g={};this.knock.filter(k=>k.league_id==this.lid).forEach(k=>(g[k.round_name]=g[k.round_name]||[]).push(k));
+  const R=Object.values(g).map(a=>a.sort((x,y)=>x.match_group-y.match_group)).sort((a,b)=>b.length-a.length);if(!R.length)return null;
+  const body=R.slice(0,-1);return{cols:[...body.map(r=>r.slice(0,r.length/2)),R[R.length-1],...body.map(r=>r.slice(r.length/2)).reverse()]}},
+ get tiles(){const g=this.results.reduce((s,r)=>s+r.h_score+r.a_score,0);return[['Competitions',this.leagues.length,'float','i-lg'],['Players',new Set(this.members.filter(m=>m.status=='approved').map(m=>m.user_id)).size,'pulse','i-me'],['Matches played',this.results.length,'spin','i-ball'],['Goals scored',g,'bounceY','i-bolt']]},
+ get lgTiles(){const r=this.lgRes,g=r.reduce((s,x)=>s+x.h_score+x.a_score,0),b=[...r].sort((a,c)=>Math.abs(c.h_score-c.a_score)-Math.abs(a.h_score-a.a_score))[0];return[['Matches',r.length],['Goals',g],['Biggest win',b?b.h_score+'-'+b.a_score:'—']]},
+ /* helpers */
+ accent(l){return{1:'#facc15',2:'#a78bfa',3:'#38bdf8',4:'#00ff85'}[l?.divisions?.tier]||'#00ff85'},
+ ord(n){if(n==null)return'—';const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])},
+ myRow(id){return this.user&&this.standings.find(s=>s.league_id==id&&s.user_id==this.user.id)},
+ mvk(r){if(!r||r.prev_pos==null||!r.played)return'same';return r.pos<r.prev_pos?'up':r.pos>r.prev_pos?'down':'same'},
+ mvc(r){return{up:'text-brand',down:'text-rose-500',same:'text-gray-400'}[this.mvk(r)]},
+ myProg(l){const r=this.myRow(l?.id);if(!l||!r)return'';const t=2*(l.total_slots-1),p=Math.min(r.played,t);
+  return`<div class="flex justify-between text-[11px] text-gray-400 mb-1"><span>My matches</span><span>${p} played · ${t-p} to play</span></div><div class="h-1.5 rounded bg-card2 overflow-hidden"><div class="h-full bg-brand transition-all duration-700" style="width:${p/t*100}%"></div></div>`},
+ zone(p){const d=this.lg?.divisions,n=this.lg?.total_slots;if(!d)return'';const up=d.promote_slots>0?d.promote_slots:(d.tier==1?4:0),mx=Math.max(...this.divisions.map(x=>x.tier));
+  if(up&&p<=up)return'bg-brand';if(d.relegate_slots>0&&p>n-d.relegate_slots)return'bg-rose-500';if(d.tier==mx&&p>n-4)return'bg-gray-500';return''},
+ chipc(s){return{active:'bg-brand/15 text-brand',approved:'bg-brand/15 text-brand',soon:'bg-amber-400/15 text-amber-300',pending:'bg-amber-400/15 text-amber-300',completed:'bg-card2 text-gray-400',rejected:'bg-rose-500/15 text-rose-400'}[s]||'bg-card2 text-gray-400'},
+ expired(x){return x.submitted_at&&this.now-new Date(x.submitted_at)>=300000},
+ left(x){const s=Math.max(0,Math.ceil((300000-(this.now-new Date(x.submitted_at)))/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},
+ crest(name,logo,s=28){name=name||'?';const ini=esc(name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()),h=[...name].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)%360,id='c'+(Math.abs(h)*7+name.length);
+  if(logo&&/^https:\/\//.test(logo))return`<img src="${esc(logo)}" class="rounded-full object-cover shrink-0" style="width:${s}px;height:${s}px" alt="">`;
+  return`<svg width="${s}" height="${s*1.15}" viewBox="0 0 40 46" class="shrink-0"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${Math.abs(h)},70%,50%)"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient></defs><path d="M20 2 37 8v15c0 11-8 18-17 21C11 41 3 34 3 23V8z" fill="url(#${id})" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><text x="20" y="29" text-anchor="middle" font-family="Rajdhani" font-weight="700" font-size="15" fill="#fff">${ini}</text></svg>`},
+ /* admin: results */
+ edit(m){this.modal={t:'fx',league_id:m.league_id,home_user:m.home_user,away_user:m.away_user,matchday:m.matchday,home_name:m.home_name,away_name:m.away_name,h:m.h_score??0,a:m.a_score??0}},
+ koEdit(k){if(!k.home_user||!k.away_user)return this.toast('Both teams must be decided first',true);this.modal={t:'ko',id:k.id,home_name:k.home_name,away_name:k.away_name,h:k.h_score??0,a:k.a_score??0}},
+ async submitModal(){const m=this.modal;if(!Number.isInteger(m.h)||!Number.isInteger(m.a)||m.h<0||m.a<0)return this.toast('Enter whole-number scores',true);
+  this.busy=true;const {error}=m.t=='ko'?await sb.rpc('submit_ko_result',{p_match:m.id,p_h:m.h,p_a:m.a}):await sb.rpc('submit_result',{p_league:m.league_id,p_home:m.home_user,p_away:m.away_user,p_matchday:m.matchday,p_h:m.h,p_a:m.a});
+  this.busy=false;if(error)return this.toast(error.message,true);this.modal=null;this.toast('Result saved · tables updated');await this.load(true)},
+ async run(p,ok){const {error}=await p;if(error)return this.toast(error.message,true);this.toast(ok);await this.load(true)},
+ createLeague(){const a=this.a;if(!a.name)return this.toast('Enter a name',true);return this.run(sb.from('leagues').insert({name:a.name,season_number:a.season||1,total_slots:a.slots||10,category:a.cat,division_id:a.div||null,description:a.desc||null}),'Created')},
+ setStatus(s){return this.run(sb.from('leagues').update({status:s}).eq('id',this.a.lid),'Status updated')},
+ setMem(id,s){return this.run(sb.from('league_members').update({status:s}).eq('id',id),'Player '+s)},
+ genBracket(){return this.run(sb.rpc('generate_bracket',{p_league:this.a.lid}),'Bracket drawn')},
+ async endSeason(){if(!confirm('Close this season? This records promotions/relegations and crowns the champion.'))return;const {data,error}=await sb.rpc('run_season_end',{p_league:this.a.lid});if(error)return this.toast(error.message,true);this.toast('Season closed · '+data+' clubs processed');await this.load(true)},
+ genFixtures(){const ids=this.appr(this.a.lid).map(m=>m.user_id);if(ids.length<2)return this.toast('Need at least 2 approved players',true);if(ids.length%2)ids.push(null);
+  const done=new Set(this.results.filter(r=>r.league_id==this.a.lid).map(r=>r.home_user+'|'+r.away_user)),n=ids.length,t=[...ids],rows=[];
+  for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const h=t[i],b=t[n-1-i];if(h&&b){const p=r%2?[b,h]:[h,b];
+   if(!done.has(p[0]+'|'+p[1]))rows.push({league_id:this.a.lid,matchday:r+1,home_user:p[0],away_user:p[1]});
+   if(!done.has(p[1]+'|'+p[0]))rows.push({league_id:this.a.lid,matchday:r+n,home_user:p[1],away_user:p[0]})}}t.splice(1,0,t.pop())}
+  return this.run(sb.from('fixtures').upsert(rows,{onConflict:'league_id,home_user,away_user',ignoreDuplicates:true}),'Fixtures generated')}
+}}
+</script></body></html>
